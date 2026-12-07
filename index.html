@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5ed">
+<title>ことばのリズム</title>
+<style>
+:root{color-scheme:light;--ink:#202c2a;--muted:#4e625b;--green:#19594b;--paper:#f6f5ed;--line:#cbd7cc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans",Meiryo,sans-serif;line-height:1.55}
+main{max-width:970px;margin:auto;padding:clamp(14px,4vw,44px)}
+h1,h2,p{margin:0} h1{font-size:clamp(2rem,6vw,3.3rem);line-height:1.18;letter-spacing:.04em}
+h2{font-size:clamp(1.3rem,4vw,1.85rem)}
+button{font:inherit;color:inherit;cursor:pointer;min-height:54px;border:1px solid var(--line);border-radius:15px;background:white;padding:8px 15px;font-weight:700;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:3px solid #235fb2;outline-offset:3px}
+button:disabled{opacity:.48;cursor:default}
+button[aria-pressed="true"],.primary{background:var(--green);color:#fff;border-color:var(--green)}
+header{display:flex;gap:15px;align-items:center;margin:0 0 22px}
+.mark{display:flex;align-items:center;gap:4px;background:#d9eadc;padding:11px;border-radius:16px}
+.mark i{width:7px;height:7px;background:var(--green);border-radius:100%}.mark i:nth-child(2){height:24px;border-radius:8px}.mark i:nth-child(3){height:14px;border-radius:8px}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.modes button{text-align:left;padding:10px 12px}.modes span{display:block;font-size:.82rem;font-weight:600}
+details{margin-bottom:14px;border:1px solid var(--line);border-radius:15px;background:#fff}
+summary{min-height:48px;padding:10px 15px;cursor:pointer;font-weight:700}
+.settings{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
+.stage{border:1px solid var(--line);background:white;border-radius:24px;padding:clamp(14px,4vw,31px);text-align:center}
+.stage-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;text-align:left}
+.progress,.instruction,footer,.note{color:var(--muted)}
+.instruction{margin:8px 0 12px;text-align:left}
+.picture{font-size:clamp(4rem,12vw,6rem);line-height:1.2;display:grid;place-items:center;min-height:92px}
+.picture svg{width:1.12em;height:1em}
+.word{font-size:clamp(1.8rem,6vw,3rem);font-weight:800;letter-spacing:.08em;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:12px}
+.numbers button,.cards button{min-width:54px;font-size:1.45rem}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px auto 0;max-width:520px}
+.answers button{background:#f7f9f5;min-height:113px}
+.answers button[aria-pressed="true"]{background:#dcf0e2;color:var(--ink);outline:3px solid var(--green);outline-offset:-3px}
+.beats{display:flex;justify-content:center;gap:8px;margin:15px auto;min-height:52px;flex-wrap:wrap}
+.beat{display:grid;place-items:center;width:clamp(34px,11vw,57px);aspect-ratio:1;border:2px solid #88a395;border-radius:50%;font-size:1.27rem;font-weight:800;background:#edf4eb}
+.beat.special{border-style:dashed}.beat.active{background:#ffce67;border:3px solid #754100;color:#241600}
+.assembly{margin-top:12px;border:2px dashed var(--line);border-radius:14px;min-height:66px;padding:8px;display:grid;place-items:center;font-size:1.55rem;letter-spacing:.12em;overflow-wrap:anywhere}
+.assembly:empty::before{content:"ここに ならべよう";font-size:1rem;letter-spacing:normal;color:var(--muted)}
+.hint{margin-top:10px;background:#fff3d2;border-radius:12px;padding:10px}.hint .beats{margin:6px auto}
+.feedback{min-height:1.6em;margin-top:8px;font-weight:750}.feedback:empty{margin-top:0;min-height:0}
+.nav{border-top:1px solid var(--line);justify-content:space-between;padding-top:12px;margin-top:16px}
+footer{font-size:.88rem;margin:14px 2px 0}
+[hidden]{display:none!important}
+@media(max-width:600px){.modes{grid-template-columns:repeat(2,1fr)}.nav button{flex:1}.picture{min-height:78px}}
+</style>
+</head>
+<body>
+<main>
+  <header><div class="mark" aria-hidden="true"><i></i><i></i><i></i></div><h1>ことばのリズム</h1></header>
+  <nav class="modes" id="modes" aria-label="あそびかた">
+    <button data-mode="count" aria-pressed="true">きいて かぞえよう<span>はくの 数</span></button>
+    <button data-mode="rhythm" aria-pressed="false">リズムで あそぼう<span>丸の 点灯</span></button>
+    <button data-mode="cards" aria-pressed="false">もじを ならべよう<span>もじカード</span></button>
+    <button data-mode="meaning" aria-pressed="false">どっちの ことば？<span>絵えらび</span></button>
+  </nav>
+  <details>
+    <summary id="settings-label">せってい</summary>
+    <div class="settings" id="settings">
+      <button id="script" aria-label="カタカナで表示" aria-pressed="false">ひらがな</button>
+      <button id="sound" aria-pressed="true">音声</button>
+      <button id="hints" aria-pressed="true">ヒント</button>
+      <button id="observe" aria-pressed="false">観察モード</button>
+    </div>
+  </details>
+  <section class="stage" aria-labelledby="mode-title">
+    <div class="stage-head"><h2 id="mode-title">きいて かぞえよう</h2><span class="progress" id="progress"></span></div>
+    <div id="activity"></div>
+    <div class="feedback" id="feedback" role="status"></div>
+    <div class="row nav"><button id="prev">まえへ</button><button id="next" class="primary">つぎへ</button></div>
+  </section>
+  <footer>
+    <p>音声は端末の日本語読み上げを使います。音声と丸の点灯の厳密な同期は保証されません。</p>
+    <p>音声を使わないときは、絵や文字を手がかりにできます。必要に応じて先生やおうちの人がことばを伝えてください。</p>
+    <p>授業・家庭での学習用です。診断には使用できません。</p>
+  </footer>
+</main>
+<script>
+'use strict';
+const words = [
+  ['さかな','🐟','魚'], ['ばなな','🍌','バナナ'], ['くるま','🚗','車'], ['りんご','🍎','りんご'],
+  ['ばった','grasshopper','バッタ'], ['らっぱ','🎺','ラッパ'], ['かっぷ','☕','カップ'],
+  ['べっど','🛏️','ベッド'], ['ばたー','🧈','バター'], ['けーき','🍰','ケーキ'],
+  ['ぎたー','🎸','ギター'], ['ぼーる','🏀','ボール'], ['さっかー','⚽','サッカー'],
+  ['くっきー','🍪','クッキー'], ['ほっけー','🏑','ホッケー'], ['らっきー','🍀','四つ葉のクローバー']
+];
+const illustrations = {
+  grasshopper: '<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M17 67Q40 37 82 50L83 60Q55 65 17 67Z" fill="#76ac3b" stroke="#31552c" stroke-width="3"/><path d="M38 59Q50 47 63 56L52 73 74 81M77 59l-7 18h19" fill="none" stroke="#31552c" stroke-width="4" stroke-linecap="round"/><circle cx="86" cy="48" r="13" fill="#a8ce54" stroke="#31552c" stroke-width="3"/><path d="M89 36l7-16m-2 19 17-13" stroke="#31552c" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="46" r="2.6" fill="#202c2a"/></svg>'
+};
+const pairs = [
+  [['さか','⛰️','坂道'], ['さっか','✍️📖','本を書く人']],
+  [['とり','🐦','鳥'], ['とおり','🛣️','道']],
+  [['びる','🏢','ビル'], ['びーる','🍺','ビール']]
+];
+const meaningRounds = pairs.flatMap((pair, i) => [
+  {options: i % 2 ? [...pair].reverse() : pair, target: pair[0]},
+  {options: i % 2 ? pair : [...pair].reverse(), target: pair[1]}
+]);
+const titles = {count:'きいて かぞえよう', rhythm:'リズムで あそぼう', cards:'もじを ならべよう', meaning:'どっちの ことば？'};
+const positions = {count:0, rhythm:0, cards:0, meaning:0};
+const $ = id => document.getElementById(id);
+const state = {mode:'count', katakana:false, audio:true, hints:true, observe:false};
+let answer, picked, deck, beatTimer;
+let hintOpen = false, manualBeats = 0, checked = false;
+const tempo = 650;
+
+function katakana(text) {
+  return text.replace(/[ぁ-ゖ]/g, char => String.fromCharCode(char.charCodeAt(0) + 0x60));
+}
+function display(text) {
+  return state.katakana ? katakana(text) : text;
+}
+function item() {
+  return state.mode === 'meaning' ? meaningRounds[positions.meaning].target : words[positions[state.mode]];
+}
+function morae() {
+  // Each character in these target words represents one mora, including っ and ー.
+  return Array.from(item()[0]);
+}
+function picture(word, decorative = false) {
+  const accessible = decorative ? 'aria-hidden="true"' : 'role="img" aria-label="' + word[2] + '"';
+  return '<span class="picture" ' + accessible + '><span aria-hidden="true">' + (illustrations[word[1]] || word[1]) + '</span></span>';
+}
+function stopSpeech() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+function speak() {
+  if (!state.audio) return;
+  if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+    $('feedback').textContent = 'このブラウザーでは 音声を つかえません。';
+    return;
+  }
+  stopSpeech();
+  const speech = new SpeechSynthesisUtterance(katakana(item()[0]));
+  speech.lang = 'ja-JP';
+  const voices = window.speechSynthesis.getVoices().filter(voice => /^ja\b/i.test(voice.lang));
+  const japanese = voices.find(voice => voice.localService) || voices[0];
+  if (japanese) speech.voice = japanese;
+  speech.rate = 0.82;
+  speech.onerror = event => {
+    if (event.error !== 'canceled' && event.error !== 'interrupted' && state.audio) {
+      $('feedback').textContent = '音声を 再生できませんでした。絵や 文字も つかえます。';
+    }
+  };
+  window.speechSynthesis.speak(speech);
+}
+function stopPlayback() {
+  clearTimeout(beatTimer);
+  document.querySelectorAll('.beat.active').forEach(dot => dot.classList.remove('active'));
+  stopSpeech();
+}
+function resetRound() {
+  stopPlayback();
+  answer = null;
+  picked = [];
+  checked = false;
+  hintOpen = false;
+  manualBeats = 0;
+  deck = [];
+  if (state.mode !== 'cards') return;
+  const target = morae();
+  deck = [...target];
+  const extras = ['あ','ん','た','る','き','っ','ー','さ','な'];
+  for (const extra of extras) {
+    if (deck.length === 7) break;
+    if (!target.includes(extra)) deck.push(extra);
+  }
+  do {
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+  } while (deck.slice(0, target.length).join('') === target.join(''));
+}
+function dots(beats, letters = false) {
+  return '<div class="beats" aria-hidden="true">' + beats.map(beat =>
+    '<span class="beat' + (letters && /[っー]/.test(beat) ? ' special' : '') + '">' +
+    (letters ? display(beat) : '') + '</span>').join('') + '</div>';
+}
+function render() {
+  const {mode, observe} = state;
+  const word = item();
+  const length = mode === 'meaning' ? meaningRounds.length : words.length;
+  $('mode-title').textContent = titles[mode];
+  $('progress').textContent = (positions[mode] + 1) + ' / ' + length;
+  $('prev').disabled = positions[mode] === 0;
+  $('next').textContent = positions[mode] === length - 1 ? 'はじめへ' : 'つぎへ';
+  $('script').textContent = state.katakana ? 'カタカナ' : 'ひらがな';
+  for (const key of ['sound','hints','observe','script']) {
+    const enabled = {sound:state.audio, hints:state.hints, observe, script:state.katakana}[key];
+    $(key).setAttribute('aria-pressed', enabled);
+  }
+  $('hints').disabled = observe;
+  $('settings-label').textContent = observe ? 'せってい（観察モード）' : 'せってい';
+  document.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', button.dataset.mode === mode));
+  const listen = state.audio ? '<button data-act="listen">きく</button>' : '';
+  const hint = state.hints && !observe && mode !== 'rhythm' ? '<button data-act="hint" aria-pressed="' + hintOpen + '">ヒント</button>' : '';
+  const check = observe ? 'きめる' : 'たしかめる';
+  let html;
+  if (mode === 'count') {
+    html = '<p class="instruction">ことばは なんぱく？ 数を えらぼう。</p>' + picture(word) +
+      '<div class="row">' + listen + hint + '</div><div class="row numbers" aria-label="はくの数">' +
+      Array.from({length:6}, (_, i) => '<button data-act="number" data-value="' + (i+1) +
+        '" aria-pressed="' + (answer === i+1) + '">' + (i+1) + '</button>').join('') +
+      '</div><div class="row"><button class="primary" data-act="check"' + (answer === null ? ' disabled' : '') + '>' + check + '</button></div>';
+    if (hintOpen) html += '<div class="hint"><div class="word">' + display(word[0]) + '</div>' + dots(morae(), true) + '</div>';
+  } else if (mode === 'rhythm') {
+    html = '<p class="instruction">' + (observe ? 'ことばの リズムに あわせて、自分で タップしよう。' : '丸の 点灯に あわせて、手を たたこう。') + '</p>' + picture(word);
+    if (observe) {
+      html += '<div class="row">' + listen + '<button class="primary" data-act="tap">リズムを タップ</button><button data-act="clear">やりなおす</button></div>' +
+        '<p class="note" id="tap-count" style="margin-top:10px">タップした 数　' + manualBeats + '</p>';
+    } else {
+      html += '<div class="word">' + display(word[0]) + '</div><div id="rhythm-dots" aria-label="' + morae().length + '拍">' + dots(morae(), true) +
+        '</div><div class="row"><button class="primary" data-act="play">リズムを はじめる</button><button data-act="stop">とめる</button></div>' +
+        '<p class="note" style="margin-top:10px">小さい ' + display('っ') + ' も、のばす「ー」も、丸ひとつぶん。</p>';
+    }
+  } else if (mode === 'cards') {
+    html = '<p class="instruction">カードを タップして、ことばを つくろう。</p>' + picture(word) +
+      '<div class="row">' + listen + hint + '</div>' +
+      '<div class="assembly" aria-label="ならべた もじ">' + picked.map(i => display(deck[i])).join('') + '</div>' +
+      '<div class="row cards" aria-label="もじカード">' + deck.map((char, i) =>
+        '<button data-act="card" data-value="' + i + '"' + (picked.includes(i) ? ' disabled' : '') + '>' + display(char) + '</button>').join('') +
+      '</div><div class="row"><button data-act="undo"' + (!picked.length ? ' disabled' : '') +
+      '>ひとつ もどす</button><button data-act="clear"' + (!picked.length ? ' disabled' : '') +
+      '>やりなおす</button><button class="primary" data-act="check"' + (!picked.length ? ' disabled' : '') + '>' + check + '</button></div>';
+    if (hintOpen) html += '<p class="hint">さいしょの もじは「' + display(word[0][0]) + '」</p>';
+  } else {
+    const round = meaningRounds[positions.meaning];
+    html = '<p class="instruction">ことばに あう 絵を えらぼう。</p><div class="word">' + display(word[0]) +
+      '</div><div class="row">' + listen + hint + '</div><div class="answers">' +
+      round.options.map((option, i) => '<button data-act="picture" data-value="' + i + '" aria-label="絵 ' + (i+1) +
+        '、' + option[2] + '" aria-pressed="' + (answer === i) + '">' + picture(option, true) + '</button>').join('') +
+      '</div><div class="row"><button class="primary" data-act="check"' + (answer === null ? ' disabled' : '') + '>' + check + '</button></div>';
+    if (hintOpen) html += '<div class="hint">もじを ひとつずつ 見よう。' + dots(morae(), true) + '</div>';
+  }
+  $('activity').innerHTML = html;
+  const selectedWord = mode === 'meaning' ? meaningRounds[positions.meaning].options[answer] : null;
+  const correct = mode === 'count' ? answer === morae().length :
+    mode === 'cards' ? picked.map(i => deck[i]).join('') === word[0] : selectedWord === word;
+  $('feedback').textContent = !checked ? '' : observe ? 'こたえを えらんだね。' :
+    correct ? 'せいかい！' : 'もういちど やってみよう。';
+}
+function playRhythm() {
+  stopPlayback();
+  const dots = Array.from($('rhythm-dots').querySelectorAll('.beat'));
+  const start = performance.now();
+  let previous = -1;
+  speak();
+  function tick() {
+    const index = Math.floor((performance.now() - start) / tempo);
+    if (index !== previous) {
+      dots[previous]?.classList.remove('active');
+      dots[index]?.classList.add('active');
+      previous = index;
+    }
+    if (index < dots.length) beatTimer = setTimeout(tick, Math.max(1, start + (index + 1) * tempo - performance.now()));
+  }
+  tick();
+}
+
+$('modes').addEventListener('click', event => {
+  const mode = event.target.closest('[data-mode]')?.dataset.mode;
+  if (!mode || mode === state.mode) return;
+  state.mode = mode;
+  resetRound();
+  render();
+});
+$('settings').addEventListener('click', event => {
+  const key = event.target.id;
+  if (!['sound','script','hints','observe'].includes(key)) return;
+  stopPlayback();
+  if (key === 'sound') state.audio = !state.audio;
+  if (key === 'script') state.katakana = !state.katakana;
+  if (key === 'hints') {
+    state.hints = !state.hints;
+    hintOpen = false;
+  }
+  if (key === 'observe') {
+    state.observe = !state.observe;
+    resetRound();
+  }
+  render();
+});
+for (const [id, change] of [['prev',-1],['next',1]]) {
+  $(id).addEventListener('click', () => {
+    const length = state.mode === 'meaning' ? meaningRounds.length : words.length;
+    positions[state.mode] = (positions[state.mode] + change + length) % length;
+    resetRound();
+    render();
+  });
+}
+$('activity').addEventListener('click', event => {
+  const button = event.target.closest('[data-act]');
+  if (!button) return;
+  const {act, value} = button.dataset;
+  if (act === 'listen') { speak(); return; }
+  if (act === 'play') { playRhythm(); return; }
+  if (act === 'stop') { stopPlayback(); return; }
+  if (act === 'tap') {
+    $('tap-count').textContent = 'タップした 数　' + (++manualBeats);
+    return;
+  }
+  if (act === 'hint') hintOpen = !hintOpen;
+  else {
+    checked = act === 'check';
+    if (act === 'number' || act === 'picture') answer = Number(value);
+    if (act === 'card') picked.push(Number(value));
+    if (act === 'undo') picked.pop();
+    if (act === 'clear') { picked = []; manualBeats = 0; }
+  }
+  const restoreFocus = document.activeElement === button;
+  render();
+  if (restoreFocus) {
+    const replacement = $('activity').querySelector('[data-act="' + act + '"]' +
+      (value === undefined ? '' : '[data-value="' + value + '"]'));
+    const focusTarget = replacement && !replacement.disabled ? replacement :
+      $('activity').querySelector('[data-act="card"]:enabled, [data-act="check"]:enabled, [data-act="tap"]');
+    focusTarget?.focus({preventScroll:true});
+  }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopPlayback(); });
+resetRound();
+render();
+</script>
+</body>
+</html>
